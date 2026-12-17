@@ -1,0 +1,4 @@
+summary,description,projectPresent,projectId
+Ошибка авторизации,Проверка отсутствия проекта,false,NULL
+Ошибка поиска,Проверка отсутствия ID проекта,true,NULL
+Ошибка загрузки,Проверка пустого ID проекта,true,""
