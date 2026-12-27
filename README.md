@@ -4,7 +4,7 @@
 
 Java 17, Maven, REST Assured, JUnit 5, Jackson, Allure.
 
-5 позитивных и 5 негативных тестов. Данные из CSV, 30 запусков в 2 потока.
+5 позитивных и 5 негативных тестов. Данные из CSV, 30 запусков в 2 потока. Автоматическое удаление тестовых данных.
 
 ## Клиенты
 
@@ -12,9 +12,19 @@ Java 17, Maven, REST Assured, JUnit 5, Jackson, Allure.
 - CommentClient — работа с комментариями.
 - UserClient — получение текущего пользователя.
 
+## Steps
+
+- IssueSteps — действия с задачами.
+- CommentSteps — действия с комментариями.
+- UserSteps — проверка авторизации.
+
+## Endpoints
+
+- Endpoints — хранение путей API.
+
 ## Тесты
 
-- BaseTest — общая настройка тестов.
+- BaseTest — настройка тестов и очистка данных.
 - CreateIssueTest — создание задачи.
 - GetIssueTest — получение задачи.
 - UpdateIssueTest — изменение задачи.
