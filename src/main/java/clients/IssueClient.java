@@ -2,6 +2,7 @@ package clients;
 
 import dto.CreateIssueRequest;
 import dto.UpdateIssueRequest;
+import endpoints.Endpoints;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import specifications.RequestSpecifications;
@@ -21,7 +22,7 @@ public class IssueClient {
                 .queryParam("fields", ISSUE_FIELDS)
                 .body(request)
                 .when()
-                .post("/issues");
+                .post(Endpoints.ISSUES);
     }
 
     @Step("Получить задачу по ID: {issueId}")
@@ -32,7 +33,7 @@ public class IssueClient {
                 .queryParam("fields", ISSUE_FIELDS)
                 .pathParam("issueId", issueId)
                 .when()
-                .get("/issues/{issueId}");
+                .get(Endpoints.ISSUE);
     }
 
     @Step("Обновить задачу с ID: {issueId}")
@@ -47,7 +48,7 @@ public class IssueClient {
                 .pathParam("issueId", issueId)
                 .body(request)
                 .when()
-                .post("/issues/{issueId}");
+                .post(Endpoints.ISSUE);
     }
 
     @Step("Удалить задачу с ID: {issueId}")
@@ -57,6 +58,6 @@ public class IssueClient {
                 .spec(RequestSpecifications.authSpec())
                 .pathParam("issueId", issueId)
                 .when()
-                .delete("/issues/{issueId}");
+                .delete(Endpoints.ISSUE);
     }
 }

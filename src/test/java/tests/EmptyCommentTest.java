@@ -1,12 +1,7 @@
 package tests;
 
-import clients.IssueClient;
-import clients.CommentClient;
-import dto.CreateIssueRequest;
-import dto.ProjectRequest;
 import dto.IssueResponse;
-import dto.CommentRequest;
-import helpers.TestProperties;
+import steps.CommentSteps;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -14,9 +9,7 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class EmptyCommentTest extends BaseTest {
-
-    private final IssueClient issueClient = new IssueClient();
-    private final CommentClient commentClient = new CommentClient();
+    private final CommentSteps commentSteps = new CommentSteps();
 
     @ParameterizedTest(name = "{1}")
     @CsvFileSource(
@@ -31,30 +24,12 @@ public class EmptyCommentTest extends BaseTest {
             String comment
     ) {
 
-        String projectId = TestProperties.getProperty("project.id");
-
-        CreateIssueRequest createRequest = new CreateIssueRequest(
-                summary,
-                description,
-                new ProjectRequest(projectId)
-        );
-
-        IssueResponse createdIssue = issueClient.createIssue(createRequest)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(200)
-                .extract()
-                .as(IssueResponse.class);
+        IssueResponse createdIssue = issueSteps.createIssue(summary, description);
 
         String issueId = createdIssue.getId();
 
-        assertNotNull(issueId, "ID созданной задачи отсутствует");
+        assertNotNull(issueId);
 
-        CommentRequest commentRequest = new CommentRequest(comment);
-
-        commentClient.createComment(issueId, commentRequest)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(400);
+        commentSteps.checkCreateCommentStatusCode(issueId, comment, 400);
     }
 }

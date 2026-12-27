@@ -1,10 +1,6 @@
 package tests;
 
-import clients.IssueClient;
-import dto.CreateIssueRequest;
-import dto.ProjectRequest;
 import dto.IssueResponse;
-import helpers.TestProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
@@ -13,71 +9,29 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class DeleteIssueTest extends BaseTest {
 
-    private final IssueClient issueClient = new IssueClient();
-
     @ParameterizedTest(name = "Удаление задачи: {0}")
     @CsvFileSource(
             resources = "/delete-issue.csv",
             numLinesToSkip = 1
     )
     @DisplayName("Проверка удаления задачи")
-    public void deleteIssueTest(
-            String summary,
-            String description
-    ) {
+    public void deleteIssueTest(String summary, String description) {
 
-        String projectId = TestProperties.getProperty("project.id");
-
-        CreateIssueRequest request = new CreateIssueRequest(
-                summary,
-                description,
-                new ProjectRequest(projectId)
-        );
-
-        IssueResponse createdIssue = issueClient.createIssue(request)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(200)
-                .extract()
-                .as(IssueResponse.class);
+        IssueResponse createdIssue = issueSteps.createIssue(summary, description);
 
         String issueId = createdIssue.getId();
 
-        assertNotNull(issueId, "ID созданной задачи отсутствует");
+        assertNotNull(issueId);
 
-        IssueResponse receivedIssue = issueClient.getIssue(issueId)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(200)
-                .extract()
-                .as(IssueResponse.class);
+        IssueResponse receivedIssue = issueSteps.getIssue(issueId);
 
         assertAll(
-                () -> assertEquals(
-                        issueId,
-                        receivedIssue.getId(),
-                        "ID задачи не совпадает"
-                ),
-                () -> assertEquals(
-                        summary,
-                        receivedIssue.getSummary(),
-                        "Заголовок не совпадает"
-                ),
-                () -> assertEquals(
-                        description,
-                        receivedIssue.getDescription(),
-                        "Описание не совпадает"
-                )
+                () -> assertEquals(issueId, receivedIssue.getId()),
+                () -> assertEquals(summary, receivedIssue.getSummary()),
+                () -> assertEquals(description, receivedIssue.getDescription())
         );
 
-        issueClient.deleteIssue(issueId)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(200);
-
-        issueClient.getIssue(issueId)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(404);
+        issueSteps.deleteIssue(issueId);
+        issueSteps.checkIssueStatusCode(issueId, 404);
     }
 }

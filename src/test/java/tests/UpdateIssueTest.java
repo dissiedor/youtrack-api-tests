@@ -1,9 +1,5 @@
 package tests;
 
-import clients.IssueClient;
-import dto.CreateIssueRequest;
-import dto.ProjectRequest;
-import dto.UpdateIssueRequest;
 import dto.IssueResponse;
 import helpers.TestProperties;
 import org.junit.jupiter.api.DisplayName;
@@ -13,8 +9,6 @@ import org.junit.jupiter.params.provider.CsvFileSource;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UpdateIssueTest extends BaseTest {
-
-    private final IssueClient issueClient = new IssueClient();
 
     @ParameterizedTest(name = "Редактирование задачи: {0}")
     @CsvFileSource(
@@ -31,90 +25,32 @@ public class UpdateIssueTest extends BaseTest {
 
         String projectId = TestProperties.getProperty("project.id");
 
-        CreateIssueRequest createRequest = new CreateIssueRequest(
-                summary,
-                description,
-                new ProjectRequest(projectId)
-        );
-
-        IssueResponse createdIssue = issueClient.createIssue(createRequest)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(200)
-                .extract()
-                .as(IssueResponse.class);
+        IssueResponse createdIssue = issueSteps.createIssue(summary, description);
 
         String issueId = createdIssue.getId();
 
-        assertNotNull(issueId, "ID созданной задачи отсутствует");
-
+        assertNotNull(issueId);
         assertEquals(summary, createdIssue.getSummary());
         assertEquals(description, createdIssue.getDescription());
 
-        UpdateIssueRequest updateRequest = new UpdateIssueRequest(
-                newSummary,
-                newDescription
+        IssueResponse updatedIssue = issueSteps.updateIssue(
+                issueId, newSummary, newDescription
         );
 
-        IssueResponse updatedIssue = issueClient
-                .updateIssue(issueId, updateRequest)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(200)
-                .extract()
-                .as(IssueResponse.class);
-
         assertAll(
-                () -> assertEquals(
-                        issueId,
-                        updatedIssue.getId(),
-                        "ID задачи изменился"
-                ),
-                () -> assertEquals(
-                        newSummary,
-                        updatedIssue.getSummary(),
-                        "Заголовок не обновился"
-                ),
-                () -> assertEquals(
-                        newDescription,
-                        updatedIssue.getDescription(),
-                        "Описание не обновилось"
-                )
+                () -> assertEquals(issueId, updatedIssue.getId()),
+                () -> assertEquals(newSummary, updatedIssue.getSummary()),
+                () -> assertEquals(newDescription, updatedIssue.getDescription())
         );
 
-        IssueResponse receivedIssue = issueClient.getIssue(issueId)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(200)
-                .extract()
-                .as(IssueResponse.class);
+        IssueResponse receivedIssue = issueSteps.getIssue(issueId);
 
         assertAll(
-                () -> assertEquals(
-                        issueId,
-                        receivedIssue.getId(),
-                        "ID задачи не совпадает"
-                ),
-                () -> assertEquals(
-                        createdIssue.getIdReadable(),
-                        receivedIssue.getIdReadable(),
-                        "Читаемый ID задачи изменился"
-                ),
-                () -> assertEquals(
-                        newSummary,
-                        receivedIssue.getSummary(),
-                        "Новый заголовок не сохранился"
-                ),
-                () -> assertEquals(
-                        newDescription,
-                        receivedIssue.getDescription(),
-                        "Новое описание не сохранилось"
-                ),
-                () -> assertEquals(
-                        projectId,
-                        receivedIssue.getProject().getId(),
-                        "Проект задачи изменился"
-                )
+                () -> assertEquals(issueId, receivedIssue.getId()),
+                () -> assertEquals(createdIssue.getIdReadable(), receivedIssue.getIdReadable()),
+                () -> assertEquals(newSummary, receivedIssue.getSummary()),
+                () -> assertEquals(newDescription, receivedIssue.getDescription()),
+                () -> assertEquals(projectId, receivedIssue.getProject().getId())
         );
     }
 }

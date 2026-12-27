@@ -1,5 +1,6 @@
 package clients;
 
+import endpoints.Endpoints;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import specifications.RequestSpecifications;
@@ -16,6 +17,6 @@ public class UserClient {
                 .header("Authorization", "Bearer " + token)
                 .queryParam("fields", "id,login,fullName")
                 .when()
-                .get("/users/me");
+                .get(Endpoints.CURRENT_USER);
     }
 }

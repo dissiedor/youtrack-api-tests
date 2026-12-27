@@ -1,15 +1,10 @@
 package tests;
 
-import clients.IssueClient;
-import dto.CreateIssueRequest;
-import dto.ProjectRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;
 
 public class CreateIssueWithoutProjectTest extends BaseTest {
-
-    private final IssueClient issueClient = new IssueClient();
 
     @ParameterizedTest(name = "{1}")
     @CsvFileSource(
@@ -25,19 +20,12 @@ public class CreateIssueWithoutProjectTest extends BaseTest {
             String projectId
     ) {
 
-        ProjectRequest project = projectPresent
-                ? new ProjectRequest(projectId)
-                : null;
-
-        CreateIssueRequest request = new CreateIssueRequest(
+        issueSteps.checkCreateIssueStatusCode(
                 summary,
                 description,
-                project
+                projectPresent,
+                projectId,
+                400
         );
-
-        issueClient.createIssue(request)
-                .then()
-                .log().ifValidationFails()
-                .statusCode(400);
     }
 }

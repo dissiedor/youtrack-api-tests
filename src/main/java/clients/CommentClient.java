@@ -1,6 +1,7 @@
 package clients;
 
 import dto.CommentRequest;
+import endpoints.Endpoints;
 import io.qameta.allure.Step;
 import io.restassured.response.Response;
 import specifications.RequestSpecifications;
@@ -24,7 +25,7 @@ public class CommentClient {
                 .pathParam("issueId", issueId)
                 .body(request)
                 .when()
-                .post("/issues/{issueId}/comments");
+                .post(Endpoints.COMMENTS);
     }
 
     @Step("Получить список комментариев задачи {issueId}")
@@ -35,6 +36,6 @@ public class CommentClient {
                 .queryParam("fields", COMMENT_FIELDS)
                 .pathParam("issueId", issueId)
                 .when()
-                .get("/issues/{issueId}/comments");
+                .get(Endpoints.COMMENTS);
     }
 }
